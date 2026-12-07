@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Industrial IoT Predictive Maintenance Architecture</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --text-primary: #1a1a1a;
+    --text-secondary: #5a5a5a;
+    --container-fill: #fafafa;
+    --container-stroke: #333333;
+    --box-fill: #ffffff;
+    --box-stroke: #4a4a4a;
+    --line: #333333;
+    --hairline: #e2e2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17181a;
+      --card: #1f2023;
+      --text-primary: #f0f0ee;
+      --text-secondary: #a8a8a4;
+      --container-fill: #232427;
+      --container-stroke: #9a9a96;
+      --box-fill: #2b2c2f;
+      --box-stroke: #b8b8b4;
+      --line: #cfcfcb;
+      --hairline: #34353a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17181a;
+    --card: #1f2023;
+    --text-primary: #f0f0ee;
+    --text-secondary: #a8a8a4;
+    --container-fill: #232427;
+    --container-stroke: #9a9a96;
+    --box-fill: #2b2c2f;
+    --box-stroke: #b8b8b4;
+    --line: #cfcfcb;
+    --hairline: #34353a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+  }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0 0 32px;
+  }
+  .diagram-card {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+  svg { display: block; width: 100%; height: auto; min-width: 720px; }
+  .legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 12px; height: 12px; border-radius: 3px;
+    border: 1px solid var(--box-stroke);
+    background: var(--box-fill);
+    display: inline-block;
+  }
+  .swatch.group {
+    background: var(--container-fill);
+    border-color: var(--container-stroke);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">System architecture</p>
+  <h1>Industrial IoT predictive maintenance pipeline</h1>
+  <p class="subtitle">Data flow from shop-floor equipment through sensing, edge processing, and AI inference to operator-facing outputs</p>
+
+  <div class="diagram-card">
+    <svg viewBox="0 0 1100 1300" role="img">
+      <title>Industrial IoT predictive maintenance architecture</title>
+      <desc>A seven-tier block diagram showing data flow from the industrial manufacturing environment through a sensor acquisition layer, an IoT edge processing layer, an AI intelligence engine, actionable outputs, an industrial dashboard, and finally to the maintenance engineer or plant manager.</desc>
+
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ===================== TIER 1 ===================== -->
+      <g>
+        <rect x="50" y="40" width="1000" height="150" rx="10" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1"/>
+        <text x="76" y="65" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">INDUSTRIAL MANUFACTURING ENVIRONMENT</text>
+
+        <g font-size="13" fill="var(--text-primary)">
+          <rect x="80" y="95" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="190" y="134" text-anchor="middle" dominant-baseline="central">CNC Machines</text>
+
+          <rect x="320" y="95" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="430" y="134" text-anchor="middle" dominant-baseline="central">Metal Components</text>
+
+          <rect x="560" y="95" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="670" y="134" text-anchor="middle" dominant-baseline="central">Production Line</text>
+
+          <rect x="800" y="95" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="910" y="134" text-anchor="middle" dominant-baseline="central">Robots</text>
+        </g>
+      </g>
+
+      <line x1="550" y1="190" x2="550" y2="250" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 2 ===================== -->
+      <g>
+        <rect x="50" y="250" width="1000" height="150" rx="10" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1"/>
+        <text x="76" y="275" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">SENSOR ACQUISITION LAYER</text>
+
+        <g font-size="13" fill="var(--text-primary)">
+          <rect x="80" y="305" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="190" y="344" text-anchor="middle" dominant-baseline="central">Vibration Sensors</text>
+
+          <rect x="320" y="305" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="430" y="332" text-anchor="middle" dominant-baseline="central">Acoustic Sensors</text>
+          <text x="430" y="352" text-anchor="middle" dominant-baseline="central" font-size="12" fill="var(--text-secondary)">Microphones</text>
+
+          <rect x="560" y="305" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="670" y="344" text-anchor="middle" dominant-baseline="central">Temperature Sensors</text>
+
+          <rect x="800" y="305" width="220" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="910" y="344" text-anchor="middle" dominant-baseline="central">Pressure Sensors</text>
+        </g>
+      </g>
+
+      <line x1="550" y1="400" x2="550" y2="460" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 3 ===================== -->
+      <g>
+        <rect x="50" y="460" width="1000" height="150" rx="10" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1"/>
+        <text x="76" y="485" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">IoT EDGE PROCESSING LAYER</text>
+
+        <g font-size="13" fill="var(--text-primary)">
+          <rect x="80" y="515" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="230" y="554" text-anchor="middle" dominant-baseline="central">Signal Processing</text>
+
+          <rect x="400" y="515" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="550" y="554" text-anchor="middle" dominant-baseline="central">Noise Filtering</text>
+
+          <rect x="720" y="515" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="870" y="554" text-anchor="middle" dominant-baseline="central">Feature Extraction</text>
+        </g>
+      </g>
+
+      <line x1="550" y1="610" x2="550" y2="670" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 4 ===================== -->
+      <g>
+        <rect x="50" y="670" width="1000" height="150" rx="10" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1"/>
+        <text x="76" y="695" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">AI INTELLIGENCE ENGINE</text>
+
+        <g font-size="13" fill="var(--text-primary)">
+          <rect x="80" y="725" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="230" y="764" text-anchor="middle" dominant-baseline="central">Acoustic ML Model</text>
+
+          <rect x="400" y="725" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="550" y="764" text-anchor="middle" dominant-baseline="central">Anomaly Detection Model</text>
+
+          <rect x="720" y="725" width="300" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="870" y="764" text-anchor="middle" dominant-baseline="central">Failure Prediction Model</text>
+        </g>
+      </g>
+
+      <line x1="550" y1="820" x2="550" y2="880" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 5 ===================== -->
+      <g>
+        <rect x="50" y="880" width="1000" height="150" rx="10" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1"/>
+        <text x="76" y="905" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">ACTIONABLE OUTPUTS</text>
+
+        <g font-size="13" fill="var(--text-primary)">
+          <rect x="80" y="935" width="450" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="305" y="974" text-anchor="middle" dominant-baseline="central">Predictive Maintenance</text>
+
+          <rect x="570" y="935" width="450" height="70" rx="6" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1"/>
+          <text x="795" y="974" text-anchor="middle" dominant-baseline="central">Quality Inspection</text>
+        </g>
+      </g>
+
+      <line x1="550" y1="1030" x2="550" y2="1090" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 6 ===================== -->
+      <rect x="350" y="1090" width="400" height="60" rx="8" fill="var(--box-fill)" stroke="var(--box-stroke)" stroke-width="1.25"/>
+      <text x="550" y="1120" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--text-primary)" letter-spacing="0.03em">INDUSTRIAL DASHBOARD</text>
+
+      <line x1="550" y1="1150" x2="550" y2="1200" stroke="var(--line)" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+      <!-- ===================== TIER 7 ===================== -->
+      <rect x="300" y="1200" width="500" height="60" rx="8" fill="var(--container-fill)" stroke="var(--container-stroke)" stroke-width="1.25"/>
+      <text x="550" y="1230" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="var(--text-primary)">Maintenance Engineer / Plant Manager</text>
+
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="swatch group"></i>Layer / tier grouping</span>
+    <span><i class="swatch"></i>Component / process block</span>
+  </div>
+</div>
+</body>
+</html>

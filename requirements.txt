@@ -1,0 +1,16 @@
+# Smart Manufacturing: Acoustic AI Platform (VIT-IND-03)
+# Core Production Dependencies
+
+Flask>=3.0.0
+Flask-SocketIO>=5.3.6
+eventlet>=0.35.2
+tensorflow>=2.15.0
+librosa>=0.10.1
+scipy>=1.11.0
+numpy>=1.26.0,<2.2.0
+scikit-learn>=1.3.0
+psycopg2-binary>=2.9.9
+paho-mqtt>=1.6.1,<2.0.0
+matplotlib>=3.8.0
+requests>=2.31.0
+pyserial>=3.5

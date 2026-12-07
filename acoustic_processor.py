@@ -106,7 +106,7 @@ if __name__ == "__main__":
     DB_CREDENTIALS = {
         'dbname': 'vit_ind_03_db',
         'user': 'postgres',
-        'password': 'your_password',
+        'password': 'password',
         'host': 'localhost',
         'port': 5432
     }

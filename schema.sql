@@ -153,3 +153,42 @@ CREATE TABLE TBL_MODEL_TRAINING_HISTORY (
 -- Additional Indexes
 CREATE INDEX idx_sensor_id_log ON TBL_SENSOR_READING_LOG(Sensor_ID);
 CREATE INDEX idx_model_id_history ON TBL_MODEL_TRAINING_HISTORY(Model_ID);
+
+-- 10. TBL_AI_INFERENCE_RESULTS
+-- Stores the predictions from our AI models, including material classification and crack detection
+CREATE TABLE TBL_AI_INFERENCE_RESULTS (
+    Inference_ID UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    Audio_ID UUID NOT NULL,
+    Predicted_Material VARCHAR(100), -- e.g., 'Steel', 'Aluminum'
+    Material_Confidence REAL,
+    Crack_Detected BOOLEAN,
+    Crack_Confidence REAL,
+    Timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_audio_inference
+        FOREIGN KEY(Audio_ID)
+        REFERENCES TBL_AUDIO_SIGNAL_DATA(Audio_ID)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_inference_audio ON TBL_AI_INFERENCE_RESULTS(Audio_ID);
+
+-- 11. TBL_MAINTENANCE_LOG (Feature F05: Digital Maintenance History)
+-- Comprehensive ledger logging past maintenance actions, component replacements, and technician notes
+CREATE TABLE TBL_MAINTENANCE_LOG (
+    Log_ID UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    Machine_ID UUID,
+    Machine_Name VARCHAR(255) NOT NULL,
+    Component_Name VARCHAR(255),
+    Action_Taken VARCHAR(255) NOT NULL,
+    Technician_Name VARCHAR(255) NOT NULL,
+    Notes TEXT,
+    Operational_Status VARCHAR(50) DEFAULT 'Resolved',
+    Logged_At TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_machine_maintenance
+        FOREIGN KEY(Machine_ID)
+        REFERENCES TBL_MACHINE_MASTER(Machine_ID)
+        ON DELETE SET NULL
+);
+
+CREATE INDEX idx_maint_machine ON TBL_MAINTENANCE_LOG(Machine_ID);
+CREATE INDEX idx_maint_date ON TBL_MAINTENANCE_LOG(Logged_At);

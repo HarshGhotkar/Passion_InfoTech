@@ -194,6 +194,16 @@ Metal Parts Quality Inspection | Acoustic AI | Predictive Maintenance
 
 <div class="container">
 
+<div id="criticalAlertBanner" style="display: none; background: #d83b01; color: white; padding: 16px 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(216, 59, 1, 0.35);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <strong style="font-size: 17px;">🚨 CRITICAL INDUSTRIAL FAILURE ALERT (PRD Feature F07)</strong>
+            <div id="alertBannerText" style="font-size: 14px; margin-top: 5px; line-height: 1.4;"></div>
+        </div>
+        <button onclick="document.getElementById('criticalAlertBanner').style.display='none'" style="background: white; color: #d83b01; border: none; padding: 7px 16px; border-radius: 4px; font-weight: bold; cursor: pointer;">Acknowledge Alert</button>
+    </div>
+</div>
+
 
 
 <div class="card">
@@ -254,20 +264,80 @@ Lowest RUL Detected
 
 <div class="card">
 <h2>Live AI Acoustic Inspection</h2>
-<p>Upload a .wav file directly from a machine to instantly predict metal fatigue or defects.</p>
-<div style="padding: 20px; background: #e6f2ff; border-radius: 8px; text-align: center; margin-bottom: 20px;">
-    <select id="machineTypeSelect" style="margin-bottom: 15px; font-size: 16px; padding: 5px;">
-        <option value="valve">Valve</option>
-        <option value="pump">Pump</option>
-        <option value="fan">Fan</option>
-        <option value="slider">Slider</option>
-    </select><br>
-    <input type="file" id="audioUpload" accept=".wav" style="margin-bottom: 15px; font-size: 16px;"><br>
-    <button onclick="runInspection()" id="predictBtn" style="font-size: 16px; cursor: pointer;">Run AI Inspection</button>
+<p>Inspect metal parts for structural cracks and fatigue using either recorded audio, live microphone tap testing, or connected IoT sensors.</p>
+
+<div style="display: flex; gap: 10px; margin-bottom: 15px; justify-content: center;">
+    <button id="tabUploadBtn" onclick="switchInspectionMode('upload')" style="background: #0078d4; padding: 8px 18px; font-weight: bold; cursor: pointer;">📁 File Upload Mode</button>
+    <button id="tabLiveMicBtn" onclick="switchInspectionMode('livemic')" style="background: #5c6b73; padding: 8px 18px; font-weight: bold; cursor: pointer;">🎙️ Live Microphone Tap Mode (Test Tonight!)</button>
 </div>
+
+<div style="padding: 20px; background: #e6f2ff; border-radius: 8px; text-align: center; margin-bottom: 20px;">
+    <div style="margin-bottom: 15px;">
+        <label style="font-weight: bold; margin-right: 10px;">Select Target Component:</label>
+        <select id="machineTypeSelect" style="font-size: 16px; padding: 6px 12px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="valve">Industrial Valve</option>
+            <option value="pump">Submersible Pump</option>
+            <option value="fan">Cooling Fan</option>
+            <option value="slider">Linear Slider</option>
+        </select>
+    </div>
+
+    <!-- Mode 1: File Upload -->
+    <div id="uploadModeContainer">
+        <input type="file" id="audioUpload" accept=".wav" style="margin-bottom: 15px; font-size: 15px;"><br>
+        <button onclick="runInspection()" id="predictBtn" style="font-size: 16px; cursor: pointer; background: #0078d4;">Run AI Inspection</button>
+    </div>
+
+    <!-- Mode 2: Live Mic Tap Test -->
+    <div id="liveMicModeContainer" style="display: none;">
+        <p style="font-size: 14px; color: #333; margin-bottom: 15px;">
+            Tap your metal part (e.g. spoon, wrench, or metal pipe) near your laptop/USB microphone to test acoustic resonance.
+        </p>
+        <button onclick="recordLiveTap(2500)" id="recordMicBtn" style="background: #d83b01; font-size: 16px; font-weight: bold; cursor: pointer; padding: 12px 24px;">
+            🎙️ Start Live Tap Recording (2.5 Sec)
+        </button>
+        <div id="recStatus" style="display: none; margin-top: 15px; font-size: 16px; color: #d83b01;"></div>
+    </div>
+</div>
+
 <div id="resultBox" style="display: none; padding: 20px; border-radius: 8px; text-align: center; font-size: 22px; font-weight: bold; border: 2px solid transparent;">
     <span id="resultText"></span>
 </div>
+</div>
+
+<!-- Hardware IoT Sensor Hub Section -->
+<div class="card" style="border-left: 5px solid #107c41;">
+    <h2>🔌 IoT Hardware Sensor Integration Hub (Arduino Ready)</h2>
+    <p>Architecture configured for field deployment. Connect physical sensors via Arduino High-Speed Serial Bridge or run software simulation.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">
+        <div style="background: #f4f6f9; padding: 15px; border-radius: 6px; border: 1px solid #ddd;">
+            <h3 style="margin-top: 0; color: #0078d4;">Option 1: Non-Contact Tap (Air Mic)</h3>
+            <ul style="font-size: 14px; line-height: 1.6; padding-left: 20px; margin-bottom: 10px;">
+                <li><strong>Recommended Sensor:</strong> MAX4466 Electret Microphone Module (Adjustable Gain)</li>
+                <li><strong>Principle:</strong> Acoustic Resonance Spectroscopy (Harmonic ring chime vs dull crack thud)</li>
+                <li><strong>Arduino Wiring:</strong> VCC &rarr; 3.3V, GND &rarr; GND, OUT &rarr; Pin A0</li>
+                <li><strong>Best For:</strong> Fast quality inspection on assembly conveyor benches</li>
+            </ul>
+        </div>
+        
+        <div style="background: #f4f6f9; padding: 15px; border-radius: 6px; border: 1px solid #ddd;">
+            <h3 style="margin-top: 0; color: #107c41;">Option 2: Surface-Attached Contact (Vibration)</h3>
+            <ul style="font-size: 14px; line-height: 1.6; padding-left: 20px; margin-bottom: 10px;">
+                <li><strong>Recommended Sensor:</strong> 27mm / 35mm PZT Piezo Ceramic Disc Transducer</li>
+                <li><strong>Principle:</strong> Direct Surface Acoustic Stress Waves (100% immune to room/factory air noise)</li>
+                <li><strong>Arduino Wiring:</strong> Red &rarr; A0, Black &rarr; GND, 1 M&Omega; resistor across A0 & GND</li>
+                <li><strong>Mounting:</strong> Attached to metal via neodymium magnet or acoustic wax/tape</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div style="margin-top: 15px; padding: 12px; background: #23272d; color: #58a6ff; font-family: monospace; border-radius: 6px; font-size: 13px;">
+        <div># To connect physical Arduino sensor:</div>
+        <div>python arduino_bridge.py --auto --machine valve</div>
+        <div style="margin-top: 6px; color: #8b949e;"># To test sensor stream in simulation mode tonight:</div>
+        <div style="color: #7ee787;">python arduino_bridge.py --simulate --machine valve</div>
+    </div>
 </div>
 
 
@@ -285,17 +355,40 @@ Smart Factory Digital Twin
 <div class="component" id="dt-Metal Furnace">Metal Furnace</div>
 <div class="component failure" id="dt-Bearing">Bearing<br>Crack Risk</div>
 
-
-
 </div>
 
+<div class="card" id="pfCurveSection">
+<h2>📈 Dynamic P-F Degradation Curve & Predictive RUL (PRD Feature F04)</h2>
+<p>Continuous acoustic wear modeling tracking structural degradation from Potential Failure detection (Point P) to Functional Breakdown (Point F) using exponential progression kinetics.</p>
 
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px;">
+    <div style="background: #f0f7ff; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #d0e5ff;">
+        <div style="font-size: 13px; color: #555; font-weight: bold;">Asset Health Index (HI)</div>
+        <div id="pfHealthVal" style="font-size: 26px; font-weight: bold; color: green; margin-top: 5px;">92%</div>
+    </div>
+    <div style="background: #f0f7ff; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #d0e5ff;">
+        <div style="font-size: 13px; color: #555; font-weight: bold;">Degradation Index D(t)</div>
+        <div id="pfDegradVal" style="font-size: 26px; font-weight: bold; color: #0078d4; margin-top: 5px;">0.08</div>
+    </div>
+    <div style="background: #f0f7ff; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #d0e5ff;">
+        <div style="font-size: 13px; color: #555; font-weight: bold;">Prognostic RUL Countdown</div>
+        <div id="pfRulVal" style="font-size: 26px; font-weight: bold; color: #d83b01; margin-top: 5px;">> 5,000 Hrs</div>
+    </div>
+    <div style="background: #f0f7ff; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #d0e5ff;">
+        <div style="font-size: 13px; color: #555; font-weight: bold;">Failure Progression Phase</div>
+        <div id="pfPhaseVal" style="font-size: 20px; font-weight: bold; color: green; margin-top: 7px;">Incipient Safe</div>
+    </div>
+</div>
 
-
-
-
-
-
+<div style="position: relative; background: #ffffff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 15px;">
+    <canvas id="pfChart" width="900" height="260" style="width: 100%; height: 260px;"></canvas>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #777; margin-top: 8px;">
+        <span>🟢 Safe Operational Window (HI > 70%)</span>
+        <span>🟡 Warning / Incipient Fatigue Point P (30% &le; HI &le; 70%)</span>
+        <span>🔴 Critical Functional Failure Point F (HI < 30%)</span>
+    </div>
+</div>
+</div>
 
 <div class="card">
 
@@ -317,6 +410,7 @@ Acoustic Intelligence Engine
 <tr>
 <th>Part Tag</th>
 <th>Signal Source</th>
+<th>Detected Material</th>
 <th>AI Analysis</th>
 <th>Result</th>
 <th>Est. RUL</th>
@@ -609,18 +703,66 @@ Planned shutdown
 
 
 </table>
-
-
-
 </div>
 
+<div class="card" id="maintenanceSection">
+<h2>🛠️ Digital Maintenance Ledger (PRD Feature F05)</h2>
+<p>Official industrial ledger logging past maintenance actions, component replacements, and technician diagnostic notes persisted directly to PostgreSQL.</p>
 
+<div style="background: #eef6ff; padding: 18px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #cce4ff;">
+    <h3 style="margin-top: 0; color: #0078d4;">Log New Maintenance Action</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px;">
+        <div>
+            <label style="font-weight: bold; font-size: 13px;">Machine Name *:</label><br>
+            <input type="text" id="maintMachineName" placeholder="e.g. Industrial Valve V-101" style="width: 95%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+            <label style="font-weight: bold; font-size: 13px;">Component Name:</label><br>
+            <input type="text" id="maintComponentName" placeholder="e.g. High-Pressure Seal" style="width: 95%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+            <label style="font-weight: bold; font-size: 13px;">Action Taken *:</label><br>
+            <input type="text" id="maintAction" placeholder="e.g. Seal replacement, re-lubrication" style="width: 95%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+            <label style="font-weight: bold; font-size: 13px;">Technician Name *:</label><br>
+            <input type="text" id="maintTechnician" placeholder="e.g. Yogen Gharge" style="width: 95%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+            <label style="font-weight: bold; font-size: 13px;">Status:</label><br>
+            <select id="maintStatus" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                <option value="Resolved">Resolved</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending Parts">Pending Parts</option>
+            </select>
+        </div>
+    </div>
+    <div style="margin-bottom: 12px;">
+        <label style="font-weight: bold; font-size: 13px;">Technician Diagnostic Notes:</label><br>
+        <textarea id="maintNotes" rows="2" placeholder="Record diagnostic rationale, ultrasonic checks, or post-repair verification results..." style="width: 98%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+    </div>
+    <button onclick="submitMaintenanceLog()" id="submitMaintBtn" style="cursor: pointer; font-weight: bold;">Submit Maintenance Record</button>
+    <span id="maintMsg" style="margin-left: 15px; font-weight: bold; font-size: 14px;"></span>
+</div>
 
-
-
-
-
-
+<h3 style="color: #0078d4;">Historical Maintenance Ledger</h3>
+<table>
+<thead>
+<tr>
+<th>Timestamp</th>
+<th>Machine</th>
+<th>Component</th>
+<th>Action Taken</th>
+<th>Technician</th>
+<th>Notes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="maintenanceTableBody">
+<tr><td colspan="7" style="text-align: center; color: #888;">Loading maintenance records from PostgreSQL...</td></tr>
+</tbody>
+</table>
+</div>
 
 <div class="card">
 
@@ -1004,40 +1146,93 @@ TRL:
 </div>
 
 <script>
-async function runInspection() {
-    const fileInput = document.getElementById('audioUpload');
+function switchInspectionMode(mode) {
+    const uploadBtn = document.getElementById('tabUploadBtn');
+    const liveMicBtn = document.getElementById('tabLiveMicBtn');
+    const uploadContainer = document.getElementById('uploadModeContainer');
+    const liveMicContainer = document.getElementById('liveMicModeContainer');
+
+    if (mode === 'livemic') {
+        uploadBtn.style.background = '#5c6b73';
+        liveMicBtn.style.background = '#d83b01';
+        uploadContainer.style.display = 'none';
+        liveMicContainer.style.display = 'block';
+    } else {
+        uploadBtn.style.background = '#0078d4';
+        liveMicBtn.style.background = '#5c6b73';
+        uploadContainer.style.display = 'block';
+        liveMicContainer.style.display = 'none';
+    }
+}
+
+// 16-bit PCM WAV Encoder for raw Float32 microphone data
+function encodeWAV(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    function writeString(view, offset, string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+
+    writeString(view, 0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeString(view, 8, 'WAVE');
+    writeString(view, 12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // Linear PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // Byte rate
+    view.setUint16(32, 2, true); // Block align
+    view.setUint16(34, 16, true); // 16-bit
+    writeString(view, 36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++) {
+        let s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+    }
+    return new Blob([view], { type: 'audio/wav' });
+}
+
+async function submitWavBlobToAI(wavBlob, filename = 'inspection_sample.wav') {
     const resultBox = document.getElementById('resultBox');
     const resultText = document.getElementById('resultText');
-    const btn = document.getElementById('predictBtn');
-    
-    if (fileInput.files.length === 0) {
-        alert('Please select a .wav file first!');
-        return;
-    }
-    
+    const machineType = document.getElementById('machineTypeSelect').value;
+
     const formData = new FormData();
-    formData.append('audio', fileInput.files[0]);
-    formData.append('machine_type', document.getElementById('machineTypeSelect').value);
-    
-    btn.innerText = 'Analyzing...';
-    btn.disabled = true;
+    formData.append('audio', wavBlob, filename);
+    formData.append('machine_type', machineType);
+
     resultBox.style.display = 'none';
-    
+
     try {
         const response = await fetch('/predict', {
             method: 'POST',
             body: formData
         });
-        
+
         const data = await response.json();
-        
         resultBox.style.display = 'block';
+
         if (data.status === 'success') {
-            resultText.innerHTML = data.prediction + " (Confidence: " + 
+            const thresholdPercent = (data.applied_threshold * 100).toFixed(0) + "%";
+            resultText.innerHTML = "Material: " + (data.detected_material || 'Unknown') + " (Threshold: " + thresholdPercent + ") | " + data.prediction + " (Confidence: " + 
                 (data.prediction.includes('Healthy') ? (data.probability_healthy*100).toFixed(1) : (data.probability_defective*100).toFixed(1)) + "%)";
             
             if (data.spectrogram_url) {
                 resultText.innerHTML += `<br><img src="${data.spectrogram_url}" alt="Spectrogram" style="max-width:100%; margin-top:15px; border-radius: 8px;">`;
+            }
+            if (data.prognostics) {
+                resultText.innerHTML += `<div style="font-size: 15px; margin-top: 10px; color: #333;"><strong>Prognostic RUL:</strong> ${data.prognostics.rul} | <strong>Degradation Index:</strong> ${data.prognostics.degradation_index} | <strong>Health:</strong> ${data.prognostics.health}%</div>`;
+                updatePrognosticsUI(data.prognostics.health, data.prognostics.degradation_index, data.prognostics.rul, data.prognostics.pf_curve);
+            }
+            if (data.critical_alert) {
+                displayCriticalAlert(data.critical_alert);
             }
             
             if (data.prediction.includes('Healthy')) {
@@ -1061,11 +1256,323 @@ async function runInspection() {
         resultBox.style.backgroundColor = '#fff3cd';
         resultBox.style.color = '#d39e00';
         resultBox.style.borderColor = '#d39e00';
+    }
+}
+
+async function runInspection() {
+    const fileInput = document.getElementById('audioUpload');
+    const btn = document.getElementById('predictBtn');
+    
+    if (fileInput.files.length === 0) {
+        alert('Please select a .wav file first!');
+        return;
+    }
+    
+    btn.innerText = 'Analyzing...';
+    btn.disabled = true;
+    try {
+        await submitWavBlobToAI(fileInput.files[0], fileInput.files[0].name);
     } finally {
         btn.innerText = 'Run AI Inspection';
         btn.disabled = false;
     }
 }
+
+async function recordLiveTap(durationMs = 2500) {
+    const micBtn = document.getElementById('recordMicBtn');
+    const recStatus = document.getElementById('recStatus');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Live audio recording requires a modern browser supporting Web Audio API.");
+        return;
+    }
+
+    micBtn.disabled = true;
+    recStatus.style.display = 'block';
+    recStatus.innerHTML = "🔴 <strong>Recording... Tap the metal piece now! [● REC 2.5s]</strong>";
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const bufferSize = 4096;
+        const recordedSamples = [];
+        const scriptNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+
+        scriptNode.onaudioprocess = function(e) {
+            const inputData = e.inputBuffer.getChannelData(0);
+            recordedSamples.push(new Float32Array(inputData));
+        };
+
+        source.connect(scriptNode);
+        scriptNode.connect(audioCtx.destination);
+
+        await new Promise(resolve => setTimeout(resolve, durationMs));
+
+        source.disconnect();
+        scriptNode.disconnect();
+        stream.getTracks().forEach(track => track.stop());
+        const sampleRate = audioCtx.sampleRate;
+        audioCtx.close();
+
+        recStatus.innerHTML = "⚡ <strong>Generating Mel Spectrogram & Running AI Inference...</strong>";
+
+        let totalLength = recordedSamples.reduce((acc, curr) => acc + curr.length, 0);
+        let mergedSamples = new Float32Array(totalLength);
+        let offset = 0;
+        for (let chunk of recordedSamples) {
+            mergedSamples.set(chunk, offset);
+            offset += chunk.length;
+        }
+
+        const wavBlob = encodeWAV(mergedSamples, sampleRate);
+        await submitWavBlobToAI(wavBlob, 'live_microphone_tap.wav');
+        recStatus.style.display = 'none';
+    } catch (err) {
+        alert("Microphone Access Error: " + err.message);
+        recStatus.style.display = 'none';
+    } finally {
+        micBtn.disabled = false;
+    }
+}
+
+
+
+// --- Feature F07: Failure Alert Display ---
+function displayCriticalAlert(alertObj) {
+    const banner = document.getElementById('criticalAlertBanner');
+    const textEl = document.getElementById('alertBannerText');
+    if (!banner || !textEl || !alertObj) return;
+    
+    textEl.innerHTML = `<strong>Asset:</strong> ${alertObj.asset_name} | <strong>Fault:</strong> ${alertObj.diagnosed_fault} | <strong>RUL:</strong> ${alertObj.remaining_useful_life}<br><strong>Advisory Action:</strong> ${alertObj.advisory_action} — ${alertObj.rationale}`;
+    banner.style.display = 'block';
+}
+
+// --- Feature F04: Dynamic P-F Curve Rendering ---
+function drawPFCurve(curveData, currentHealth) {
+    const canvas = document.getElementById('pfChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    ctx.clearRect(0, 0, width, height);
+    
+    const padX = 60;
+    const padY = 25;
+    const plotW = width - padX - 40;
+    const plotH = height - padY - 35;
+    
+    // Draw background zones
+    // Green safe zone (HI: 70 - 100%)
+    ctx.fillStyle = "rgba(223, 246, 221, 0.45)";
+    ctx.fillRect(padX, padY, plotW, plotH * 0.30);
+    
+    // Yellow warning zone (HI: 30 - 70%)
+    ctx.fillStyle = "rgba(255, 243, 205, 0.45)";
+    ctx.fillRect(padX, padY + plotH * 0.30, plotW, plotH * 0.40);
+    
+    // Red critical failure zone (HI: 0 - 30%)
+    ctx.fillStyle = "rgba(253, 226, 226, 0.50)";
+    ctx.fillRect(padX, padY + plotH * 0.70, plotW, plotH * 0.30);
+    
+    // Grid Lines & Labels
+    ctx.strokeStyle = "#e5e5e5";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "#666";
+    ctx.font = "11px 'Segoe UI', Arial";
+    ctx.textAlign = "right";
+    
+    for (let h = 0; h <= 100; h += 25) {
+        const y = padY + plotH - (h / 100) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(padX + plotW, y);
+        ctx.stroke();
+        ctx.fillText(h + "%", padX - 8, y + 4);
+    }
+    
+    if (!curveData || curveData.length < 2) return;
+    
+    // Map curve coordinates
+    const stepX = plotW / (curveData.length - 1);
+    const coords = curveData.map((pt, i) => {
+        const x = padX + i * stepX;
+        const y = padY + plotH - (Math.max(0, Math.min(100, pt.health)) / 100) * plotH;
+        return { x, y, label: pt.label, health: pt.health };
+    });
+    
+    // Draw smooth degradation curve line
+    ctx.strokeStyle = "#0078d4";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(coords[0].x, coords[0].y);
+    for (let i = 1; i < coords.length; i++) {
+        const xc = (coords[i-1].x + coords[i].x) / 2;
+        const yc = (coords[i-1].y + coords[i].y) / 2;
+        ctx.quadraticCurveTo(coords[i-1].x, coords[i-1].y, xc, yc);
+    }
+    ctx.lineTo(coords[coords.length-1].x, coords[coords.length-1].y);
+    ctx.stroke();
+    
+    // Draw points & labels
+    coords.forEach((c, idx) => {
+        const isCurrent = idx === 2 || c.label.includes('Current');
+        ctx.fillStyle = isCurrent ? "#d83b01" : "#0078d4";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, isCurrent ? 7 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        if (isCurrent) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#fff";
+            ctx.stroke();
+        }
+        
+        // X-axis label
+        ctx.fillStyle = isCurrent ? "#d83b01" : "#555";
+        ctx.font = isCurrent ? "bold 11px 'Segoe UI'" : "10px 'Segoe UI'";
+        ctx.textAlign = "center";
+        ctx.fillText(c.label, c.x, height - 10);
+    });
+}
+
+function updatePrognosticsUI(health, degrad, rul, pfCurve) {
+    const healthEl = document.getElementById('pfHealthVal');
+    const degradEl = document.getElementById('pfDegradVal');
+    const rulEl = document.getElementById('pfRulVal');
+    const phaseEl = document.getElementById('pfPhaseVal');
+    
+    if (healthEl) {
+        healthEl.innerText = Math.round(health) + "%";
+        healthEl.style.color = health > 70 ? 'green' : (health > 30 ? 'orange' : 'red');
+    }
+    if (degradEl) degradEl.innerText = degrad !== undefined ? parseFloat(degrad).toFixed(2) : "0.10";
+    if (rulEl) {
+        rulEl.innerText = rul || "> 5,000 Hrs";
+        rulEl.style.color = (rul && !rul.includes('>')) ? (parseFloat(rul) < 12 ? 'red' : 'orange') : 'green';
+    }
+    if (phaseEl) {
+        if (health > 70) {
+            phaseEl.innerText = "Incipient Safe";
+            phaseEl.style.color = "green";
+        } else if (health > 30) {
+            phaseEl.innerText = "Point P: Wear Phase";
+            phaseEl.style.color = "orange";
+        } else {
+            phaseEl.innerText = "Point F: Critical Risk";
+            phaseEl.style.color = "red";
+        }
+    }
+    if (pfCurve) {
+        drawPFCurve(pfCurve, health);
+    }
+}
+
+// --- Feature F05: Digital Maintenance History Functions ---
+async function loadMaintenanceLogs() {
+    try {
+        const res = await fetch('/api/maintenance-logs');
+        const data = await res.json();
+        const tbody = document.getElementById('maintenanceTableBody');
+        if (data.status === 'success' && data.logs && data.logs.length > 0) {
+            tbody.innerHTML = '';
+            data.logs.forEach(log => {
+                const tr = document.createElement('tr');
+                const isResolved = log.operational_status === 'Resolved';
+                const statusColor = isResolved ? 'green' : (log.operational_status === 'In Progress' ? '#d39e00' : 'red');
+                const bgColor = isResolved ? '#dff6dd' : '#fff3cd';
+                tr.innerHTML = `
+                    <td style="font-size: 13px; color: #555;">${log.logged_at}</td>
+                    <td style="font-weight: bold;">${log.machine_name}</td>
+                    <td>${log.component_name || 'N/A'}</td>
+                    <td>${log.action_taken}</td>
+                    <td style="color: #0078d4; font-weight: 500;">${log.technician_name}</td>
+                    <td style="font-size: 13px; color: #444;">${log.notes || '-'}</td>
+                    <td><span style="background: ${bgColor}; color: ${statusColor}; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px;">${log.operational_status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: #888;">No maintenance records found. Log the first action above!</td></tr>';
+        }
+    } catch (e) {
+        console.error("Failed to load maintenance logs:", e);
+    }
+}
+
+async function submitMaintenanceLog() {
+    const machine = document.getElementById('maintMachineName').value.trim();
+    const component = document.getElementById('maintComponentName').value.trim();
+    const action = document.getElementById('maintAction').value.trim();
+    const tech = document.getElementById('maintTechnician').value.trim();
+    const status = document.getElementById('maintStatus').value;
+    const notes = document.getElementById('maintNotes').value.trim();
+    const msg = document.getElementById('maintMsg');
+    const btn = document.getElementById('submitMaintBtn');
+
+    if (!machine || !action || !tech) {
+        msg.style.color = 'red';
+        msg.innerText = 'Machine name, action taken, and technician name are required.';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Saving...';
+    msg.innerText = '';
+
+    try {
+        const response = await fetch('/api/maintenance-logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                machine_name: machine,
+                component_name: component,
+                action_taken: action,
+                technician_name: tech,
+                operational_status: status,
+                notes: notes
+            })
+        });
+
+        const result = await response.json();
+        if (result.status === 'success') {
+            msg.style.color = 'green';
+            msg.innerText = 'Record saved successfully to PostgreSQL!';
+            document.getElementById('maintAction').value = '';
+            document.getElementById('maintNotes').value = '';
+            loadMaintenanceLogs();
+        } else {
+            msg.style.color = 'red';
+            msg.innerText = 'Error: ' + result.error;
+        }
+    } catch (e) {
+        msg.style.color = 'red';
+        msg.innerText = 'Server connection error.';
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Submit Maintenance Record';
+    }
+}
+
+// Load logs on initial page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadMaintenanceLogs();
+
+    // Feature F04: Render default P-F curve
+    const defaultCurve = [
+        {label: '-2 Cycles', health: 98.0},
+        {label: '-1 Cycle', health: 95.0},
+        {label: 'Current State', health: 92.0},
+        {label: '+1000h', health: 85.0},
+        {label: '+2200h', health: 70.0},
+        {label: '+3500h', health: 45.0},
+        {label: '+4500h', health: 22.0},
+        {label: '+5000h', health: 5.0}
+    ];
+    drawPFCurve(defaultCurve, 92.0);
+
+});
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
@@ -1078,6 +1585,15 @@ socket.on('connect', function() {
 });
 
 socket.on('factory_update', function(data) {
+    // Feature F04: Live P-F Curve Update
+    if (data.diagnostic_log) {
+        const curHealth = data.machines && data.machines[0] ? data.machines[0].health : 85;
+        updatePrognosticsUI(curHealth, data.diagnostic_log.degradation_index, data.diagnostic_log.rul, data.pf_curve);
+    }
+    // Feature F07: Critical Alert Trigger
+    if (data.critical_alert) {
+        displayCriticalAlert(data.critical_alert);
+    }
     // 1. Update Top Dashboard Metrics
     document.getElementById('metric-karma').innerText = data.karma_score + "%";
     document.getElementById('metric-machines').innerText = data.total_tested || 0; 
@@ -1140,6 +1656,7 @@ socket.on('factory_update', function(data) {
         trDiag.innerHTML = `
             <td style="font-family: monospace; font-weight: bold; color: #555;">${data.diagnostic_log.part_tag}</td>
             <td>${data.diagnostic_log.signal_source}</td>
+            <td style="color: #0078d4; font-weight: bold;">${data.diagnostic_log.material || 'Unknown'}</td>
             <td>${data.diagnostic_log.analysis_type}</td>
             <td style="font-weight:bold;">${data.diagnostic_log.result}</td>
             <td style="font-weight:bold; color: ${data.diagnostic_log.rul.includes('>') ? 'green' : 'red'};">${data.diagnostic_log.rul}</td>

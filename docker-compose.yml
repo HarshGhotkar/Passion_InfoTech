@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Data Layer: Relational & JSONB Master Feature Store
+  db:
+    image: postgres:16-alpine
+    container_name: vit_ind_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: vit_ind_03_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vit_ind_03_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Communication Layer: Industrial MQTT Message Broker
+  mqtt-broker:
+    image: eclipse-mosquitto:latest
+    container_name: vit_ind_mqtt
+    restart: always
+    ports:
+      - "1883:1883"
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+
+  # Application & AI Intelligence Layer: Edge Platform & Dashboard
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vit_ind_ai_platform
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=vit_ind_03_db
+      - DATABASE_USER=postgres
+      - DATABASE_PASSWORD=password
+      - MQTT_BROKER=mqtt-broker
+      - MQTT_PORT=1883
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./static/spectrograms:/app/static/spectrograms
+
+volumes:
+  postgres_data:

@@ -1,0 +1,29 @@
+# Large datasets and compressed zip archives
+*.zip
+6_dB_valve.zip
+6_dB_pump.zip
+6_dB_slider.zip
+6_dB_valve/
+6_dB_pump/
+
+# Git & System files
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.tmp
+~*
+
+# Python environments
+venv/
+.venv/
+env/
+
+# Research documents and raw papers
+Reseach_Papers/
+*.docx
+*.pdf
+*.pptx
