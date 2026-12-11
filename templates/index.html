@@ -177,20 +177,23 @@ border-radius:6px;
 <body>
 
 
-<div class="header">
-
+<div class="header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+<div>
 🏭 Smart Manufacturing Intelligence Platform
-
 <div class="subtitle">
-
 Metal Parts Quality Inspection | Acoustic AI | Predictive Maintenance
-
 </div>
-
 </div>
-
-
-
+<div id="authBar" style="background: rgba(255,255,255,0.14); padding: 10px 14px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <span id="authStatusBadge" style="font-weight: bold;">🔒 Guest (Read-Only)</span>
+    <span id="loginInputs" style="display: inline-flex; align-items: center; gap: 6px;">
+        <input type="text" id="loginUsername" placeholder="Username" value="tech_yogen" style="padding: 5px 8px; border-radius: 4px; border: none; width: 105px; font-size: 12px;">
+        <input type="password" id="loginPassword" placeholder="Password" value="Tech@2026" style="padding: 5px 8px; border-radius: 4px; border: none; width: 95px; font-size: 12px;">
+        <button onclick="loginUser()" style="background: #107c41; padding: 6px 12px; font-size: 12px; cursor: pointer; font-weight: bold;">Sign In</button>
+    </span>
+    <button id="logoutBtn" onclick="logoutUser()" style="display: none; background: #d83b01; padding: 6px 12px; font-size: 12px; cursor: pointer; font-weight: bold;">Sign Out</button>
+</div>
+</div>
 
 <div class="container">
 
@@ -200,7 +203,7 @@ Metal Parts Quality Inspection | Acoustic AI | Predictive Maintenance
             <strong style="font-size: 17px;">🚨 CRITICAL INDUSTRIAL FAILURE ALERT (PRD Feature F07)</strong>
             <div id="alertBannerText" style="font-size: 14px; margin-top: 5px; line-height: 1.4;"></div>
         </div>
-        <button onclick="document.getElementById('criticalAlertBanner').style.display='none'" style="background: white; color: #d83b01; border: none; padding: 7px 16px; border-radius: 4px; font-weight: bold; cursor: pointer;">Acknowledge Alert</button>
+        <button onclick="acknowledgeBannerAlert()" style="background: white; color: #d83b01; border: none; padding: 7px 16px; border-radius: 4px; font-weight: bold; cursor: pointer;">Acknowledge Alert</button>
     </div>
 </div>
 
@@ -275,10 +278,8 @@ Lowest RUL Detected
     <div style="margin-bottom: 15px;">
         <label style="font-weight: bold; margin-right: 10px;">Select Target Component:</label>
         <select id="machineTypeSelect" style="font-size: 16px; padding: 6px 12px; border-radius: 4px; border: 1px solid #ccc;">
-            <option value="valve">Industrial Valve</option>
-            <option value="pump">Submersible Pump</option>
-            <option value="fan">Cooling Fan</option>
-            <option value="slider">Linear Slider</option>
+            <option value="valve">Industrial Valve (WaveMelAttNet + First-Shot)</option>
+            <option value="pump">Submersible Pump (WaveMelAttNet + First-Shot)</option>
         </select>
     </div>
 
@@ -347,13 +348,11 @@ Lowest RUL Detected
 <h2>
 Smart Factory Digital Twin
 </h2>
+<p style="font-size: 13px; color: #555; margin-top: 0;">Real-time WebSocket &amp; MQTT Edge Asset State (updates live from incoming telemetry)</p>
 
-
-<div class="component" id="dt-CNC Machine">CNC Machine</div>
-<div class="component" id="dt-Robotic Arm">Robotic Arm</div>
-<div class="component warning" id="dt-Gear Assembly">Gear Assembly<br>Fatigue Warning</div>
-<div class="component" id="dt-Metal Furnace">Metal Furnace</div>
-<div class="component failure" id="dt-Bearing">Bearing<br>Crack Risk</div>
+<div class="component" id="dt-Live Valve Stream">Live Valve Stream</div>
+<div class="component" id="dt-Live Pump Stream">Live Pump Stream</div>
+<div class="component" id="dt-Edge MQTT/Serial Node">Edge MQTT/Serial Node</div>
 
 </div>
 
@@ -397,11 +396,22 @@ Smart Factory Digital Twin
 Acoustic Intelligence Engine
 </h2>
 
-<div style="display: flex; justify-content: space-around; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+<div style="display: flex; justify-content: space-around; margin-bottom: 16px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
     <div style="text-align: center;"><strong>Normal / Healthy</strong><br><span id="count-normal" style="font-size: 24px; color: green;">0</span></div>
     <div style="text-align: center;"><strong>Micro Crack Signature</strong><br><span id="count-crack" style="font-size: 24px; color: red;">0</span></div>
     <div style="text-align: center;"><strong>Material Fatigue</strong><br><span id="count-fatigue" style="font-size: 24px; color: orange;">0</span></div>
     <div style="text-align: center;"><strong>Pressure/Seal Leak</strong><br><span id="count-leak" style="font-size: 24px; color: red;">0</span></div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #eef6ff; padding: 12px 16px; border-radius: 8px; border: 1px solid #cce4ff; margin-bottom: 16px; font-size: 13px;">
+    <div><strong>Active Backbone:</strong> <span id="liveModelUsed" style="color: #0078d4; font-weight: bold;">TinyML WaveMelAttNet</span></div>
+    <div><strong>First-Shot Unsupervised Score:</strong> <span id="liveFirstShotScore" style="font-weight: bold;">0.0%</span></div>
+    <div><strong>SPRT Gate LLR:</strong> <span id="liveSprtStatus" style="font-weight: bold; color: green;">0.00 / 3.89 (Monitoring)</span></div>
+</div>
+
+<div id="liveXaiPanel" style="display: none; margin-bottom: 18px; text-align: center; background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #e1e4e8;">
+    <div style="font-weight: bold; font-size: 13px; color: #0078d4; margin-bottom: 8px;">🔍 Live Explainable AI (XAI): Log-Mel Spectrogram &amp; Time-Frequency Attention Attribution</div>
+    <img id="liveAttentionImg" src="" alt="Live Attention Heatmap" style="max-width: 100%; border-radius: 6px;">
 </div>
 
 <table>
@@ -568,140 +578,51 @@ Defect Prediction
 
 
 <div class="card">
-
-
-<h2>
-IoT Edge Monitoring Network
-</h2>
-
-
-
-<div class="component">
-
-Acoustic Sensor
-
+<h2>IoT Edge &amp; Runtime Pipeline Status</h2>
+<p style="font-size: 13px; color: #555; margin-top: 0;">Live system telemetry across PostgreSQL (17 tables), MQTT broker bridge, Butterworth DSP, and TinyML inference.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px;">
+    <div class="component" id="sys-dsp">DSP: 100-5000 Hz<br><small>5th-Order Butterworth</small></div>
+    <div class="component" id="sys-tinyml">TinyML WaveMelAttNet<br><small>44 KB INT8 + XAI</small></div>
+    <div class="component" id="sys-postgres">PostgreSQL DB<br><small id="sysPgText">Checking...</small></div>
+    <div class="component" id="sys-mqtt">MQTT Edge Bridge<br><small id="sysMqttText">Checking...</small></div>
+</div>
 </div>
 
-
-<div class="component">
-
-Raspberry Pi Edge AI
-
-</div>
-
-
-<div class="component">
-
-MQTT Gateway
-
-</div>
-
-
-<div class="component">
-
-Factory Cloud
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-<div class="card">
-
-
-<h2>
-Predictive Maintenance Timeline
-</h2>
-
-
-
+<div class="card" id="schedulerSection">
+<h2>📅 Predictive Maintenance Scheduler &amp; Alert Queue (PRD Features F04 &amp; F07)</h2>
+<p style="font-size: 13px; color: #555;">Prioritized maintenance actions derived dynamically from Conformal 90% RUL horizons and persisted SPRT alerts.</p>
 <table>
-
-
+<thead>
 <tr>
-
-<th>
-Time
-</th>
-
-<th>
-Prediction
-</th>
-
-<th>
-Action
-</th>
-
-
+<th>Asset</th>
+<th>Diagnosed Fault</th>
+<th>Fail Prob.</th>
+<th>90% Conformal RUL</th>
+<th>Priority Window</th>
+<th>Recommended Action</th>
+<th>Work Order</th>
 </tr>
+</thead>
+<tbody id="scheduleTableBody">
+<tr><td colspan="7" style="text-align: center; color: #888;">Waiting for Conformal RUL telemetry...</td></tr>
+</tbody>
+</table>
 
-
-
+<h3 style="color: #d83b01; margin-top: 22px;">🚨 Alert Audit Ledger (PRD Feature F07)</h3>
+<table>
+<thead>
 <tr>
-
-<td>
-Today
-</td>
-
-<td>
-Minor vibration anomaly detected
-</td>
-
-<td>
-Increase monitoring frequency
-</td>
-
-
+<th>Time</th>
+<th>Asset</th>
+<th>Alert Type</th>
+<th>SPRT LLR</th>
+<th>Rationale</th>
+<th>Status / Ack</th>
 </tr>
-
-
-
-<tr>
-
-<td>
-Next 30 Days
-</td>
-
-<td>
-Possible bearing degradation
-</td>
-
-<td>
-Prepare replacement
-</td>
-
-
-</tr>
-
-
-
-<tr>
-
-<td>
-Next 90 Days
-</td>
-
-<td>
-Component failure probability high
-</td>
-
-<td>
-Planned shutdown
-</td>
-
-
-</tr>
-
-
+</thead>
+<tbody id="alertHistoryBody">
+<tr><td colspan="6" style="text-align: center; color: #888;">No persistent critical alerts triggered yet.</td></tr>
+</tbody>
 </table>
 </div>
 
@@ -764,31 +685,35 @@ Planned shutdown
 </table>
 </div>
 
-<div class="card">
+<div class="card" id="qualityAnalyticsSection">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <h2 style="margin: 0;">📊 Production Quality Analytics &amp; Exports (PRD Feature F06)</h2>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="/api/export/quality-report.csv" style="background: #107c41; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold;">⬇ Export CSV Report</a>
+        <a href="/api/export/quality-report.json" style="background: #0078d4; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold;">⬇ Export Power BI JSON</a>
+    </div>
+</div>
+<p style="font-size: 13px; color: #555; margin-top: 8px;">Persistent production quality metrics and defect reduction KPIs synchronized with PostgreSQL (<code>TBL_QUALITY_METRIC</code>).</p>
 
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="background: #f0f7ff; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #d0e5ff;">
+        <div style="font-size: 12px; color: #555; font-weight: bold;">Total Units Inspected</div>
+        <div id="qaTotalInspected" style="font-size: 22px; font-weight: bold; color: #0078d4;">0</div>
+    </div>
+    <div style="background: #dff6dd; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #b5e3b0;">
+        <div style="font-size: 12px; color: #555; font-weight: bold;">Quality Yield %</div>
+        <div id="qaQualityYield" style="font-size: 22px; font-weight: bold; color: green;">100.0%</div>
+    </div>
+    <div style="background: #fde2e2; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #f5b7b1;">
+        <div style="font-size: 12px; color: #555; font-weight: bold;">Defect Rate %</div>
+        <div id="qaDefectRate" style="font-size: 22px; font-weight: bold; color: red;">0.0%</div>
+    </div>
+</div>
 
-<h2>
-Manufacturing Quality Score
-</h2>
-
-
-
-<p>
-Factory Reliability Index
-</p>
-
-
+<p style="font-weight: bold; margin-bottom: 6px;">Factory Reliability Index</p>
 <div class="progress">
-
-<div style="width:94%">
-
-94% Healthy
-
+<div id="reliabilityBar" style="width:100%">100% Healthy</div>
 </div>
-
-</div>
-
-
 
 </div>
 
@@ -1227,9 +1152,13 @@ async function submitWavBlobToAI(wavBlob, filename = 'inspection_sample.wav') {
             if (data.spectrogram_url) {
                 resultText.innerHTML += `<br><img src="${data.spectrogram_url}" alt="Spectrogram" style="max-width:100%; margin-top:15px; border-radius: 8px;">`;
             }
+            if (data.attention_url) {
+                resultText.innerHTML += `<br><img src="${data.attention_url}" alt="XAI Attention Map" style="max-width:100%; margin-top:10px; border-radius: 8px;">`;
+            }
             if (data.prognostics) {
-                resultText.innerHTML += `<div style="font-size: 15px; margin-top: 10px; color: #333;"><strong>Prognostic RUL:</strong> ${data.prognostics.rul} | <strong>Degradation Index:</strong> ${data.prognostics.degradation_index} | <strong>Health:</strong> ${data.prognostics.health}%</div>`;
-                updatePrognosticsUI(data.prognostics.health, data.prognostics.degradation_index, data.prognostics.rul, data.prognostics.pf_curve);
+                const rulTxt = data.prognostics.rul_interval || data.prognostics.rul;
+                resultText.innerHTML += `<div style="font-size: 15px; margin-top: 10px; color: #333;"><strong>Prognostic RUL (90% Conformal):</strong> ${rulTxt} | <strong>Degradation Index:</strong> ${data.prognostics.degradation_index} | <strong>Health:</strong> ${data.prognostics.health}%</div>`;
+                updatePrognosticsUI(data.prognostics.health, data.prognostics.degradation_index, rulTxt, data.prognostics.pf_curve);
             }
             if (data.critical_alert) {
                 displayCriticalAlert(data.critical_alert);
@@ -1338,14 +1267,174 @@ async function recordLiveTap(durationMs = 2500) {
 
 
 
-// --- Feature F07: Failure Alert Display ---
+// --- Feature F07: Failure Alert Display & DB Ack ---
+let activeAlertId = null;
+
 function displayCriticalAlert(alertObj) {
     const banner = document.getElementById('criticalAlertBanner');
     const textEl = document.getElementById('alertBannerText');
     if (!banner || !textEl || !alertObj) return;
-    
+    activeAlertId = alertObj.alert_id || null;
     textEl.innerHTML = `<strong>Asset:</strong> ${alertObj.asset_name} | <strong>Fault:</strong> ${alertObj.diagnosed_fault} | <strong>RUL:</strong> ${alertObj.remaining_useful_life}<br><strong>Advisory Action:</strong> ${alertObj.advisory_action} — ${alertObj.rationale}`;
     banner.style.display = 'block';
+    loadAlertLedger();
+}
+
+async function acknowledgeBannerAlert() {
+    if (activeAlertId) {
+        await ackAlertById(activeAlertId);
+    }
+    document.getElementById('criticalAlertBanner').style.display = 'none';
+}
+
+async function checkAuthStatus() {
+    try {
+        const r = await fetch('/api/auth/me');
+        const d = await r.json();
+        const badge = document.getElementById('authStatusBadge');
+        const inputs = document.getElementById('loginInputs');
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (d.authenticated && d.user) {
+            badge.innerText = `🔓 ${d.user.full_name} (${d.user.role})`;
+            inputs.style.display = 'none';
+            logoutBtn.style.display = 'inline-block';
+        } else {
+            badge.innerText = '🔒 Guest (Read-Only)';
+            inputs.style.display = 'inline-flex';
+            logoutBtn.style.display = 'none';
+        }
+    } catch (e) {}
+}
+
+async function loginUser() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            checkAuthStatus();
+            loadAlertLedger();
+        } else {
+            alert(data.error || 'Login failed');
+        }
+    } catch (e) {
+        alert('Auth server connection error');
+    }
+}
+
+async function logoutUser() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    checkAuthStatus();
+}
+
+function prefillMaintenanceForm(assetName, faultLabel, actionText) {
+    document.getElementById('maintMachineName').value = assetName;
+    document.getElementById('maintComponentName').value = faultLabel;
+    document.getElementById('maintAction').value = actionText;
+    document.getElementById('maintenanceSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function loadMaintenanceSchedule() {
+    try {
+        const res = await fetch('/api/maintenance-schedule');
+        const data = await res.json();
+        const tbody = document.getElementById('scheduleTableBody');
+        if (!tbody) return;
+        if (data.status === 'success' && data.schedule && data.schedule.length > 0) {
+            tbody.innerHTML = '';
+            data.schedule.forEach(item => {
+                const tr = document.createElement('tr');
+                const pColor = item.priority === 'CRITICAL' ? 'red' : (item.priority === 'HIGH' ? '#d39e00' : 'green');
+                const safeAct = (item.recommended_action || '').replace(/'/g, "");
+                tr.innerHTML = `
+                    <td style="font-weight: bold;">${item.asset_name}</td>
+                    <td>${item.diagnosed_fault}</td>
+                    <td>${item.failure_prob_pct}%</td>
+                    <td style="font-weight: bold; color: #0078d4;">${item.rul_interval}</td>
+                    <td><span style="font-weight: bold; color: ${pColor};">${item.recommended_window}</span></td>
+                    <td style="font-size: 13px;">${item.recommended_action}</td>
+                    <td><button onclick="prefillMaintenanceForm('${item.asset_name}','${item.diagnosed_fault}','${safeAct}')" style="padding: 5px 10px; font-size: 12px; cursor: pointer;">Schedule</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    } catch (e) {}
+}
+
+async function loadAlertLedger() {
+    try {
+        const res = await fetch('/api/alerts');
+        const data = await res.json();
+        const tbody = document.getElementById('alertHistoryBody');
+        if (!tbody) return;
+        if (data.status === 'success' && data.alerts && data.alerts.length > 0) {
+            tbody.innerHTML = '';
+            data.alerts.slice(0, 8).forEach(al => {
+                const tr = document.createElement('tr');
+                const isAck = al.status === 'Acknowledged';
+                tr.innerHTML = `
+                    <td style="font-size: 12px; color: #555;">${al.alert_time}</td>
+                    <td style="font-weight: bold;">${al.asset_name}</td>
+                    <td style="color: red; font-weight: bold;">${al.alert_type}</td>
+                    <td>${al.sprt_llr !== null ? parseFloat(al.sprt_llr).toFixed(2) : '-'}</td>
+                    <td style="font-size: 12px;">${al.alert_message}</td>
+                    <td>${isAck ? `<span style="color: green; font-weight: bold;">Ack (${al.acknowledged_by || 'Staff'})</span>` : `<button onclick="ackAlertById('${al.alert_id}')" style="background:#d83b01; padding:4px 10px; font-size:12px; cursor:pointer;">Ack</button>`}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    } catch (e) {}
+}
+
+async function ackAlertById(alertId) {
+    try {
+        const res = await fetch(`/api/alerts/${alertId}/ack`, { method: 'POST' });
+        const d = await res.json();
+        if (res.status === 401) {
+            alert('Please sign in at the top bar to acknowledge alerts.');
+            return;
+        }
+        if (d.status === 'success') loadAlertLedger();
+    } catch (e) {}
+}
+
+async function loadQualityAnalytics() {
+    try {
+        const res = await fetch('/api/quality-analytics');
+        const d = await res.json();
+        if (d.status === 'success') {
+            const t = document.getElementById('qaTotalInspected');
+            const y = document.getElementById('qaQualityYield');
+            const dr = document.getElementById('qaDefectRate');
+            if (t) t.innerText = d.total_inspected;
+            if (y) y.innerText = d.quality_yield_pct.toFixed(1) + '%';
+            if (dr) dr.innerText = d.defect_rate_pct.toFixed(1) + '%';
+        }
+    } catch (e) {}
+}
+
+async function loadSystemStatus() {
+    try {
+        const res = await fetch('/api/system-status');
+        const d = await res.json();
+        const pgTxt = document.getElementById('sysPgText');
+        const pgBox = document.getElementById('sys-postgres');
+        const mqttTxt = document.getElementById('sysMqttText');
+        const mqttBox = document.getElementById('sys-mqtt');
+        if (pgTxt && d.postgresql) {
+            pgTxt.innerText = d.postgresql.connected ? `Connected (${d.postgresql.table_count} tables)` : 'Offline';
+            if (pgBox) pgBox.className = d.postgresql.connected ? 'component' : 'component failure';
+        }
+        if (mqttTxt && d.mqtt) {
+            mqttTxt.innerText = d.mqtt.status;
+            if (mqttBox) mqttBox.className = d.mqtt.status.includes('Connected') ? 'component' : 'component warning';
+        }
+    } catch (e) {}
 }
 
 // --- Feature F04: Dynamic P-F Curve Rendering ---
@@ -1399,8 +1488,25 @@ function drawPFCurve(curveData, currentHealth) {
     const coords = curveData.map((pt, i) => {
         const x = padX + i * stepX;
         const y = padY + plotH - (Math.max(0, Math.min(100, pt.health)) / 100) * plotH;
-        return { x, y, label: pt.label, health: pt.health };
+        const hLow = pt.health_low !== undefined ? pt.health_low : Math.max(0, pt.health - 6);
+        const hHigh = pt.health_high !== undefined ? pt.health_high : Math.min(100, pt.health + 6);
+        const yLow = padY + plotH - (Math.max(0, Math.min(100, hLow)) / 100) * plotH;
+        const yHigh = padY + plotH - (Math.max(0, Math.min(100, hHigh)) / 100) * plotH;
+        return { x, y, yLow, yHigh, label: pt.label, health: pt.health };
     });
+
+    // Draw 90% Conformal Uncertainty Ribbon
+    ctx.fillStyle = "rgba(0, 120, 212, 0.16)";
+    ctx.beginPath();
+    ctx.moveTo(coords[0].x, coords[0].yHigh);
+    for (let i = 1; i < coords.length; i++) {
+        ctx.lineTo(coords[i].x, coords[i].yHigh);
+    }
+    for (let i = coords.length - 1; i >= 0; i--) {
+        ctx.lineTo(coords[i].x, coords[i].yLow);
+    }
+    ctx.closePath();
+    ctx.fill();
     
     // Draw smooth degradation curve line
     ctx.strokeStyle = "#0078d4";
@@ -1555,9 +1661,14 @@ async function submitMaintenanceLog() {
     }
 }
 
-// Load logs on initial page load
+// Load logs, auth, scheduler, quality analytics & system status on initial load
 document.addEventListener('DOMContentLoaded', function() {
+    checkAuthStatus();
     loadMaintenanceLogs();
+    loadMaintenanceSchedule();
+    loadAlertLedger();
+    loadQualityAnalytics();
+    loadSystemStatus();
 
     // Feature F04: Render default P-F curve
     const defaultCurve = [
@@ -1571,7 +1682,6 @@ document.addEventListener('DOMContentLoaded', function() {
         {label: '+5000h', health: 5.0}
     ];
     drawPFCurve(defaultCurve, 92.0);
-
 });
 </script>
 
@@ -1585,18 +1695,50 @@ socket.on('connect', function() {
 });
 
 socket.on('factory_update', function(data) {
-    // Feature F04: Live P-F Curve Update
+    // Feature F04: Live P-F Curve Update (matched accurately to active signal source)
     if (data.diagnostic_log) {
-        const curHealth = data.machines && data.machines[0] ? data.machines[0].health : 85;
-        updatePrognosticsUI(curHealth, data.diagnostic_log.degradation_index, data.diagnostic_log.rul, data.pf_curve);
+        const matchedMachine = (data.machines || []).find(m => m.name === data.diagnostic_log.signal_source);
+        const curHealth = data.diagnostic_log.current_health !== undefined
+            ? data.diagnostic_log.current_health
+            : (matchedMachine ? matchedMachine.health : 85);
+        const rulDisp = data.diagnostic_log.rul_interval || data.diagnostic_log.rul;
+        updatePrognosticsUI(curHealth, data.diagnostic_log.degradation_index, rulDisp, data.pf_curve);
+
+        loadMaintenanceSchedule();
+        loadQualityAnalytics();
+
+        const modelEl = document.getElementById('liveModelUsed');
+        const fsEl = document.getElementById('liveFirstShotScore');
+        const sprtEl = document.getElementById('liveSprtStatus');
+        if (modelEl && data.diagnostic_log.model_used) modelEl.innerText = data.diagnostic_log.model_used;
+        if (fsEl && data.diagnostic_log.first_shot_score !== undefined) fsEl.innerText = data.diagnostic_log.first_shot_score + "%";
+        if (sprtEl && data.diagnostic_log.sprt_llr !== undefined) {
+            const conf = data.diagnostic_log.sprt_confirmed;
+            sprtEl.innerText = `${data.diagnostic_log.sprt_llr} / ${data.diagnostic_log.sprt_bound} (${conf ? 'CONFIRMED FAULT' : 'Monitoring'})`;
+            sprtEl.style.color = conf ? 'red' : 'green';
+        }
+    }
+    if (data.latest_attention) {
+        const xaiPanel = document.getElementById('liveXaiPanel');
+        const xaiImg = document.getElementById('liveAttentionImg');
+        if (xaiPanel && xaiImg) {
+            xaiPanel.style.display = 'block';
+            xaiImg.src = data.latest_attention + '?t=' + Date.now();
+        }
     }
     // Feature F07: Critical Alert Trigger
     if (data.critical_alert) {
         displayCriticalAlert(data.critical_alert);
     }
-    // 1. Update Top Dashboard Metrics
+    // 1. Update Top Dashboard Metrics & Dynamic Reliability Bar
     document.getElementById('metric-karma').innerText = data.karma_score + "%";
-    document.getElementById('metric-machines').innerText = data.total_tested || 0; 
+    const relBar = document.getElementById('reliabilityBar');
+    if (relBar) {
+        relBar.style.width = Math.max(5, data.karma_score) + "%";
+        relBar.innerText = data.karma_score + "% Healthy";
+        relBar.style.background = data.karma_score >= 70 ? '#0078d4' : (data.karma_score >= 40 ? '#d39e00' : '#d83b01');
+    }
+    document.getElementById('metric-machines').innerText = data.total_tested || 0;
     document.getElementById('metric-healthy').innerText = data.healthy_count || 0;
     document.getElementById('metric-faulty').innerText = data.faulty_count || 0;
     

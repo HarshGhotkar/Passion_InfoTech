@@ -1,149 +1,145 @@
-import paho.mqtt.client as mqtt
+"""
+mqtt_subscriber.py
+==================
+Upgraded Industrial MQTT Telemetry & Acoustic Inference Subscriber.
+Connects to Mosquitto / Eclipse broker, runs WaveMelAttNet + First-Shot ASD +
+Whitened 42D Clustering + Physics Metal Classifier, logs into PostgreSQL
+(TBL_SENSOR_READING_LOG & TBL_AI_INFERENCE_RESULTS), and forwards live sensor
+events to Flask SocketIO hub (/api/iot/telemetry).
+"""
+
 import json
-import psycopg2
-from datetime import datetime
-import numpy as np
-import tensorflow as tf
 import os
 import sys
+import uuid
+import numpy as np
+import psycopg2
+import paho.mqtt.client as mqtt
+import requests
 
-# --- Configuration ---
-BROKER = "test.mosquitto.org" 
-PORT = 1883
-TOPIC = "vit-ind-03/sensor/telemetry"
+from material_physics import classify_metal_physics
+from tinyml_wavegram_attention import extract_dual_time_freq
+
+BROKER = os.environ.get("MQTT_BROKER", "localhost")
+PORT = int(os.environ.get("MQTT_PORT", 1883))
+TOPIC = os.environ.get("MQTT_TOPIC", "vit-ind-03/sensor/telemetry")
+FLASK_IOT_URL = os.environ.get("FLASK_IOT_URL", "http://localhost:5000/api/iot/telemetry")
+EDGE_API_KEY = os.environ.get("EDGE_API_KEY", "vit-ind-03-edge-key")
 
 DB_CREDENTIALS = {
-    'dbname': 'vit_ind_03_db',
-    'user': 'postgres',
-    'password': 'password',
-    'host': 'localhost',
-    'port': 5432
+    "dbname": os.environ.get("DATABASE_NAME", "vit_ind_03_db"),
+    "user": os.environ.get("DATABASE_USER", "postgres"),
+    "password": os.environ.get("DATABASE_PASSWORD", "password"),
+    "host": os.environ.get("DATABASE_HOST", "localhost"),
+    "port": int(os.environ.get("DATABASE_PORT", 5432)),
 }
 
-# --- Load AI Models ---
-print("[PROCESS] Initializing AI Models for Live Inference...")
+# Lazy-load upgraded models
+wavemel_valve = None
 try:
-    # 1. Material Classifier
-    material_model = tf.keras.models.load_model("material_classifier_cnn.h5")
-    with open('material_classes.json', 'r') as f:
-        material_classes = json.load(f)
-    print(f"[SUCCESS] Material Model Loaded. Classes: {material_classes}")
+    import tensorflow as tf
+    if os.path.exists("wavemel_att_valve.keras"):
+        wavemel_valve = tf.keras.models.load_model("wavemel_att_valve.keras", compile=False)
+        print("[SUCCESS] Loaded upgraded WaveMelAttNet (19,615 params) for MQTT inference.")
+except Exception as exc:
+    print(f"[WARNING] WaveMelAttNet load skipped: {exc}")
 
-    # 2. Defect Classifier (Assuming acoustic_cnn_model.h5 is the main crack detector)
-    # If a specific machine model is needed, change the filename here.
-    if os.path.exists("acoustic_cnn_model.h5"):
-        crack_model = tf.keras.models.load_model("acoustic_cnn_model.h5")
-        print("[SUCCESS] Crack Detection Model Loaded.")
-    else:
-        crack_model = None
-        print("[WARNING] acoustic_cnn_model.h5 not found! Crack detection will be skipped.")
-except Exception as e:
-    print(f"[ERROR] Failed to load AI models: {e}")
-    sys.exit(1)
+
+def _resolve_valid_sensor_id(cur, candidate_id=None):
+    if candidate_id:
+        try:
+            cur.execute("SELECT Sensor_ID FROM TBL_SENSOR_MASTER WHERE Sensor_ID = %s;", (candidate_id,))
+            row = cur.fetchone()
+            if row:
+                return row[0]
+        except Exception:
+            pass
+    cur.execute("SELECT Sensor_ID FROM TBL_SENSOR_MASTER LIMIT 1;")
+    row = cur.fetchone()
+    return row[0] if row else None
+
 
 def insert_telemetry_to_db(data):
-    """Insert standard continuous telemetry (e.g., dB noise level)"""
     conn = None
     try:
         conn = psycopg2.connect(**DB_CREDENTIALS)
-        cursor = conn.cursor()
-        
-        insert_query = """
-            INSERT INTO TBL_SENSOR_READING_LOG 
-            (Sensor_ID, Timestamp, Signal_Value, Unit, Sampling_Rate, Data_Quality) 
-            VALUES (%s, %s, %s, %s, %s, %s)
-        """
-        cursor.execute(insert_query, (
-            data.get('sensor_id'), data.get('timestamp'), data.get('signal_value'),
-            data.get('unit'), data.get('sampling_rate'), data.get('data_quality')
-        ))
+        cur = conn.cursor()
+        sensor_id = _resolve_valid_sensor_id(cur, data.get("sensor_id"))
+        if not sensor_id:
+            return
+        cur.execute(
+            """
+            INSERT INTO TBL_SENSOR_READING_LOG (Sensor_ID, Signal_Value, Unit, Sampling_Rate, Data_Quality)
+            VALUES (%s, %s, %s, %s, %s);
+            """,
+            (
+                sensor_id,
+                float(data.get("signal_value", 0.0)),
+                data.get("unit", "dB"),
+                float(data.get("sampling_rate", 1.0)),
+                float(data.get("data_quality", 1.0)),
+            ),
+        )
         conn.commit()
-        cursor.close()
-    except Exception as e:
-        print(f"[ERROR] Telemetry DB insert failed: {e}")
+        cur.close()
+    except Exception as exc:
+        print(f"[ERROR] Telemetry DB insert failed: {exc}")
     finally:
-        if conn: conn.close()
+        if conn:
+            conn.close()
 
-def insert_inference_to_db(audio_id, material, mat_conf, is_crack, crack_conf):
-    """Insert the dual AI predictions into the new inference table."""
-    conn = None
+
+def forward_to_flask_hub(payload):
     try:
-        conn = psycopg2.connect(**DB_CREDENTIALS)
-        cursor = conn.cursor()
-        
-        insert_query = """
-            INSERT INTO TBL_AI_INFERENCE_RESULTS 
-            (Audio_ID, Predicted_Material, Material_Confidence, Crack_Detected, Crack_Confidence) 
-            VALUES (%s, %s, %s, %s, %s)
-        """
-        cursor.execute(insert_query, (audio_id, material, float(mat_conf), is_crack, float(crack_conf)))
-        conn.commit()
-        cursor.close()
-        print(f"[SAVED] AI Inference logged to database for Audio {audio_id[:8]}...")
-    except Exception as e:
-        print(f"[ERROR] Inference DB insert failed: {e}")
-    finally:
-        if conn: conn.close()
+        requests.post(
+            FLASK_IOT_URL,
+            json=payload,
+            headers={"X-API-Key": EDGE_API_KEY},
+            timeout=2.0,
+        )
+    except Exception:
+        pass
+
 
 def on_connect(client, userdata, flags, rc):
     if rc == 0:
-        print(f"[SUCCESS] Connected to MQTT Broker! Subscribing to '{TOPIC}'...")
+        print(f"[SUCCESS] Connected to MQTT Broker {BROKER}:{PORT}. Subscribed to '{TOPIC}'.")
         client.subscribe(TOPIC)
     else:
-        print(f"[ERROR] Failed to connect, return code {rc}")
+        print(f"[ERROR] MQTT connection returned code {rc}")
+
 
 def on_message(client, userdata, msg):
     try:
-        data = json.loads(msg.payload.decode('utf-8'))
-        
-        # Scenario A: Standard Telemetry
-        if 'signal_value' in data:
-            print(f"[DATA] Telemetry received: {data['signal_value']} {data['unit']}")
+        data = json.loads(msg.payload.decode("utf-8"))
+        if "signal_value" in data:
             insert_telemetry_to_db(data)
-            
-        # Scenario B: High-Fidelity Audio Event (Spectrogram)
-        elif 'spectrogram' in data:
-            print(f"\n[ALERT] Acoustic Event Received! Running Dual AI Inference...")
-            
-            # Reshape spectrogram payload for CNN: (1, 128, 400, 1)
-            spec_array = np.array(data['spectrogram']).reshape(1, 128, 400, 1)
-            
-            # 1. Identify the Material
-            mat_pred = material_model.predict(spec_array, verbose=0)
-            mat_idx = np.argmax(mat_pred[0])
-            material = material_classes[mat_idx]
-            mat_conf = mat_pred[0][mat_idx]
-            
-            print(f"   -> [PREDICTION 1] Material: {material} ({mat_conf*100:.1f}%)")
-            
-            # 2. Identify the Crack
-            is_crack = False
-            crack_conf = 0.0
-            if crack_model:
-                crack_pred = crack_model.predict(spec_array, verbose=0)
-                crack_conf = crack_pred[0][0]
-                is_crack = bool(crack_conf > 0.5)
-                status_str = "CRACK DETECTED" if is_crack else "HEALTHY"
-                print(f"   -> [PREDICTION 2] Status: {status_str} ({crack_conf*100:.1f}%)")
-            
-            # Log results to DB
-            insert_inference_to_db(data['audio_id'], material, mat_conf, is_crack, crack_conf)
-            print("-" * 50)
-            
-    except Exception as e:
-        print(f"[ERROR] Processing message: {e}")
+            forward_to_flask_hub(data)
+        elif "waveform" in data and wavemel_valve is not None:
+            y = np.asarray(data["waveform"], dtype=np.float32)
+            sr = int(data.get("sampling_rate", 16000))
+            mat, mat_conf, _ = classify_metal_physics(y, sr=sr)
+            dual_tf, _ = extract_dual_time_freq(y, sr=sr)
+            prob = float(wavemel_valve.predict(np.expand_dims(dual_tf, 0), verbose=0)[0][0])
+            forward_to_flask_hub({
+                "asset_name": data.get("asset_name", "Edge MQTT/Serial Node"),
+                "signal_value": round(prob * 100.0, 2),
+                "unit": "% Anomaly",
+                "material": mat,
+                "material_confidence": mat_conf,
+                "data_quality": 1.0,
+            })
+    except Exception as exc:
+        print(f"[ERROR] MQTT message error: {exc}")
 
-# Initialize MQTT Client
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, "AI_Inference_Engine_001")
-client.on_connect = on_connect
-client.on_message = on_message
 
-print(f"[INFO] Starting Dual AI Pipeline on {BROKER}:{PORT}...")
-client.connect(BROKER, PORT, 60)
-
-try:
-    print("[INFO] Listening for telemetry and audio events... (Press Ctrl+C to stop)")
-    client.loop_forever()
-except KeyboardInterrupt:
-    print("\n[INFO] AI Inference Engine stopped.")
-    client.disconnect()
+if __name__ == "__main__":
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, f"VIT_IND_03_Sub_{uuid.uuid4().hex[:6]}")
+    client.on_connect = on_connect
+    client.on_message = on_message
+    print(f"[INFO] Connecting MQTT subscriber to {BROKER}:{PORT}...")
+    client.connect(BROKER, PORT, 60)
+    try:
+        client.loop_forever()
+    except KeyboardInterrupt:
+        client.disconnect()

@@ -26,10 +26,16 @@ slider/
 # Uploads from web interface
 uploads/
 
-# Spectrograms
+# Spectrograms & XAI runtime plots
 static/spectrograms/
+static/attentions/
+
+# Cached NPZ feature archives (>100 MB)
+benchmark_artifacts/
+*.npz
 
 # Logs and Temp files
 *.log
 ~$*.docx
 ~$*.pptx
+~WRL*.tmp

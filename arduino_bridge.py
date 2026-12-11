@@ -79,8 +79,11 @@ def send_burst_to_ai(wav_bytes, machine_type="valve", api_url=DEFAULT_API_URL):
     data = {
         'machine_type': machine_type
     }
+    headers = {
+        'X-API-Key': os.environ.get('EDGE_API_KEY', 'vit-ind-03-edge-key')
+    }
     try:
-        response = requests.post(api_url, files=files, data=data, timeout=5)
+        response = requests.post(api_url, files=files, data=data, headers=headers, timeout=5)
         if response.status_code == 200:
             res = response.json()
             pred = res.get('prediction', 'Unknown')

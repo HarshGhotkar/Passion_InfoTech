@@ -1,0 +1,279 @@
+{
+  "legacy_cnn_footprint": {
+    "params": 12061185,
+    "model_bytes": 48277384
+  },
+  "conformal_rul_calibration": {
+    "alpha": 0.1,
+    "coverage_target": 0.9,
+    "q_rel_rul": 0.3981,
+    "q_health_abs": 7.54,
+    "empirical_rul_coverage": 0.884,
+    "empirical_health_coverage": 0.892,
+    "calibration_samples": 250
+  },
+  "machines": {
+    "valve": {
+      "dataset_counts": {
+        "total_selected": 1179,
+        "train_samples": 884,
+        "test_samples": 295,
+        "abnormal_samples": 479
+      },
+      "wavemel_att_fp32": {
+        "params": 19615,
+        "model_bytes": 350529,
+        "train_seconds": 281.91,
+        "latency_ms": 15.4,
+        "metrics": {
+          "auc": 0.999952380952381,
+          "pauc_01": 0.9997493734335839,
+          "accuracy": 0.9932203389830508,
+          "precision": 0.9836065573770492,
+          "recall": 1.0,
+          "f1": 0.9917355371900827
+        }
+      },
+      "wavemel_att_int8_tflite": {
+        "model_bytes": 44040,
+        "fp16_bytes": 53576,
+        "latency_ms": 7.76,
+        "metrics": {
+          "auc": 1.0,
+          "pauc_01": 1.0,
+          "accuracy": 0.9932203389830508,
+          "precision": 0.9836065573770492,
+          "recall": 1.0,
+          "f1": 0.9917355371900827
+        }
+      },
+      "first_shot_mahalanobis_asd": {
+        "in_distribution_metrics": {
+          "auc": 0.8685714285714285,
+          "pauc_01": 0.649749373433584,
+          "accuracy": 0.7864406779661017,
+          "precision": 0.7821782178217822,
+          "recall": 0.6583333333333333,
+          "f1": 0.7149321266968326
+        },
+        "unseen_id06_generalization": {
+          "auc": 0.4693333333333334,
+          "pauc_01": 0.474937343358396,
+          "accuracy": 0.4406779661016949,
+          "precision": 0.4117647058823529,
+          "recall": 0.875,
+          "f1": 0.56
+        }
+      },
+      "clustering_comparison": {
+        "legacy_unstandardized_mfcc_silhouette": 0.27,
+        "legacy_unstandardized_mfcc_davies_bouldin": 1.2853,
+        "whitened_multispectral": {
+          "kmeans_silhouette": 0.11610618233680725,
+          "kmeans_davies_bouldin": 2.6330355075058045,
+          "kmeans_calinski_harabasz": 42.552635192871094,
+          "gmm_silhouette": 0.06934192776679993,
+          "gmm_davies_bouldin": 3.3913753347945828,
+          "pca_explained_variance": 0.8750632405281067
+        },
+        "cluster_to_fault_mapping": {
+          "0": "Micro Crack Signature",
+          "2": "Pressure/Seal Leak",
+          "1": "Material Fatigue"
+        }
+      },
+      "snr_stress_test": {
+        "+6dB_clean": {
+          "wavemel": {
+            "auc": 0.999952380952381,
+            "pauc_01": 0.9997493734335839,
+            "accuracy": 0.9932203389830508,
+            "precision": 0.9836065573770492,
+            "recall": 1.0,
+            "f1": 0.9917355371900827
+          },
+          "first_shot": {
+            "auc": 0.8685714285714285,
+            "pauc_01": 0.649749373433584,
+            "accuracy": 0.7864406779661017,
+            "precision": 0.7821782178217822,
+            "recall": 0.6583333333333333,
+            "f1": 0.7149321266968326
+          }
+        },
+        "0dB": {
+          "wavemel": {
+            "auc": 0.9660952380952381,
+            "pauc_01": 0.8885964912280702,
+            "accuracy": 0.6338983050847458,
+            "precision": 0.5263157894736842,
+            "recall": 1.0,
+            "f1": 0.6896551724137931
+          },
+          "first_shot": {
+            "auc": 0.317047619047619,
+            "pauc_01": 0.5150375939849624,
+            "accuracy": 0.4067796610169492,
+            "precision": 0.4067796610169492,
+            "recall": 1.0,
+            "f1": 0.5783132530120482
+          }
+        },
+        "-6dB": {
+          "wavemel": {
+            "auc": 0.8444285714285714,
+            "pauc_01": 0.6617794486215539,
+            "accuracy": 0.46779661016949153,
+            "precision": 0.4332129963898917,
+            "recall": 1.0,
+            "f1": 0.6045340050377834
+          },
+          "first_shot": {
+            "auc": 0.32152380952380955,
+            "pauc_01": 0.48195488721804514,
+            "accuracy": 0.4067796610169492,
+            "precision": 0.4067796610169492,
+            "recall": 1.0,
+            "f1": 0.5783132530120482
+          }
+        }
+      },
+      "sprt_tta_at_minus6dB": {
+        "static_threshold_far": 0.8971,
+        "tta_sprt_far": 0.1429,
+        "sprt_detection_delay_frames": 1
+      }
+    },
+    "pump": {
+      "dataset_counts": {
+        "total_selected": 1156,
+        "train_samples": 867,
+        "test_samples": 289,
+        "abnormal_samples": 456
+      },
+      "wavemel_att_fp32": {
+        "params": 19615,
+        "model_bytes": 350561,
+        "train_seconds": 245.51,
+        "latency_ms": 17.86,
+        "metrics": {
+          "auc": 0.9429573934837093,
+          "pauc_01": 0.8849755968869542,
+          "accuracy": 0.889273356401384,
+          "precision": 0.8942307692307693,
+          "recall": 0.8157894736842105,
+          "f1": 0.8532110091743119
+        }
+      },
+      "wavemel_att_int8_tflite": {
+        "model_bytes": 44056,
+        "fp16_bytes": 53596,
+        "latency_ms": 7.81,
+        "metrics": {
+          "auc": 0.9440852130325814,
+          "pauc_01": 0.8832607835377919,
+          "accuracy": 0.8858131487889274,
+          "precision": 0.9175257731958762,
+          "recall": 0.7807017543859649,
+          "f1": 0.8436018957345972
+        }
+      },
+      "first_shot_mahalanobis_asd": {
+        "in_distribution_metrics": {
+          "auc": 0.9678696741854637,
+          "pauc_01": 0.8720485424086533,
+          "accuracy": 0.903114186851211,
+          "precision": 0.8524590163934426,
+          "recall": 0.9122807017543859,
+          "f1": 0.8813559322033898
+        },
+        "unseen_id06_generalization": {
+          "auc": 0.3020168067226891,
+          "pauc_01": 0.47368421052631576,
+          "accuracy": 0.36823104693140796,
+          "precision": 0.36823104693140796,
+          "recall": 1.0,
+          "f1": 0.5382585751978892
+        }
+      },
+      "clustering_comparison": {
+        "legacy_unstandardized_mfcc_silhouette": 0.4352,
+        "legacy_unstandardized_mfcc_davies_bouldin": 0.8551,
+        "whitened_multispectral": {
+          "kmeans_silhouette": 0.13513924181461334,
+          "kmeans_davies_bouldin": 2.654262488012942,
+          "kmeans_calinski_harabasz": 38.14659881591797,
+          "gmm_silhouette": 0.10611186176538467,
+          "gmm_davies_bouldin": 2.866761339298762,
+          "pca_explained_variance": 0.9020471572875977
+        },
+        "cluster_to_fault_mapping": {
+          "1": "Micro Crack Signature",
+          "2": "Pressure/Seal Leak",
+          "0": "Material Fatigue"
+        }
+      },
+      "snr_stress_test": {
+        "+6dB_clean": {
+          "wavemel": {
+            "auc": 0.9429573934837093,
+            "pauc_01": 0.8849755968869542,
+            "accuracy": 0.889273356401384,
+            "precision": 0.8942307692307693,
+            "recall": 0.8157894736842105,
+            "f1": 0.8532110091743119
+          },
+          "first_shot": {
+            "auc": 0.9678696741854637,
+            "pauc_01": 0.8720485424086533,
+            "accuracy": 0.903114186851211,
+            "precision": 0.8524590163934426,
+            "recall": 0.9122807017543859,
+            "f1": 0.8813559322033898
+          }
+        },
+        "0dB": {
+          "wavemel": {
+            "auc": 0.899248120300752,
+            "pauc_01": 0.7534626038781164,
+            "accuracy": 0.41522491349480967,
+            "precision": 0.4028268551236749,
+            "recall": 1.0,
+            "f1": 0.5743073047858942
+          },
+          "first_shot": {
+            "auc": 0.5962907268170425,
+            "pauc_01": 0.5785516422635536,
+            "accuracy": 0.3944636678200692,
+            "precision": 0.3944636678200692,
+            "recall": 1.0,
+            "f1": 0.56575682382134
+          }
+        },
+        "-6dB": {
+          "wavemel": {
+            "auc": 0.7472681704260652,
+            "pauc_01": 0.6149584487534626,
+            "accuracy": 0.3944636678200692,
+            "precision": 0.3944636678200692,
+            "recall": 1.0,
+            "f1": 0.56575682382134
+          },
+          "first_shot": {
+            "auc": 0.45403508771929824,
+            "pauc_01": 0.5107505606120565,
+            "accuracy": 0.3944636678200692,
+            "precision": 0.3944636678200692,
+            "recall": 1.0,
+            "f1": 0.56575682382134
+          }
+        }
+      },
+      "sprt_tta_at_minus6dB": {
+        "static_threshold_far": 1.0,
+        "tta_sprt_far": 0.2971,
+        "sprt_detection_delay_frames": 1
+      }
+    }
+  }
+}

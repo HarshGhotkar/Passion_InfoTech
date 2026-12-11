@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vit-ind-03
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-db
+  namespace: vit-ind-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-db
+  template:
+    metadata:
+      labels:
+        app: postgres-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: vit_ind_03_db
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-db
+  namespace: vit-ind-03
+spec:
+  selector:
+    app: postgres-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mqtt-broker
+  namespace: vit-ind-03
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mqtt-broker
+  template:
+    metadata:
+      labels:
+        app: mqtt-broker
+    spec:
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2
+          ports:
+            - containerPort: 1883
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mqtt-broker
+  namespace: vit-ind-03
+spec:
+  selector:
+    app: mqtt-broker
+  ports:
+    - port: 1883
+      targetPort: 1883
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acoustic-ai-web
+  namespace: vit-ind-03
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: acoustic-ai-web
+  template:
+    metadata:
+      labels:
+        app: acoustic-ai-web
+    spec:
+      containers:
+        - name: web
+          image: vit-ind-03/acoustic-ai:2.0
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DATABASE_HOST
+              value: postgres-db
+            - name: DATABASE_PORT
+              value: "5432"
+            - name: DATABASE_NAME
+              value: vit_ind_03_db
+            - name: DATABASE_USER
+              value: postgres
+            - name: DATABASE_PASSWORD
+              value: password
+            - name: MQTT_BROKER
+              value: mqtt-broker
+            - name: MQTT_PORT
+              value: "1883"
+          readinessProbe:
+            httpGet:
+              path: /api/system-status
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: acoustic-ai-web
+  namespace: vit-ind-03
+spec:
+  type: LoadBalancer
+  selector:
+    app: acoustic-ai-web
+  ports:
+    - port: 80
+      targetPort: 5000

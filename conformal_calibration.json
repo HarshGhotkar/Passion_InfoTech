@@ -1,0 +1,9 @@
+{
+  "alpha": 0.2,
+  "coverage_target": 0.8,
+  "q_rel_rul": 0.254,
+  "q_health_abs": 5.88,
+  "empirical_rul_coverage": 0.772,
+  "empirical_health_coverage": 0.8,
+  "calibration_samples": 250
+}
